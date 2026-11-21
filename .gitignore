@@ -22,3 +22,6 @@ db.sqlite3-journal
 
 # Archivos de configuración local
 .vscode/
+
+# Respaldos de información privada
+respaldo_towershopp.json
