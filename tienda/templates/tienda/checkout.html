@@ -1,0 +1,648 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Finalizar compra - TOWERSHOPP</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Rye&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'tienda/style.css' %}">
+
+    <style>
+        .checkout-page {
+            padding: 65px 0 90px;
+            min-height: 75vh;
+        }
+
+        .checkout-title {
+            margin-bottom: 35px;
+        }
+
+        .checkout-title h1 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: clamp(2.2rem, 4vw, 3.2rem);
+            margin-bottom: 8px;
+        }
+
+        .checkout-title p {
+            color: var(--text-soft);
+        }
+
+        .checkout-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        .checkout-card {
+            background: var(--paper);
+            border: 1px solid var(--brass);
+            padding: 28px;
+            margin-bottom: 22px;
+        }
+
+        .checkout-card h2 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 1.6rem;
+            margin: 0 0 22px;
+            color: var(--leather-dark);
+            border-bottom: 2px dashed var(--line);
+            padding-bottom: 12px;
+        }
+
+        .checkout-fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .checkout-field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .checkout-field.full {
+            grid-column: 1 / -1;
+        }
+
+        .checkout-field label {
+            font-weight: 600;
+            font-size: .95rem;
+        }
+
+        .checkout-field input,
+        .checkout-field select,
+        .checkout-field textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--brass);
+            background: #fff;
+            color: var(--ink);
+            font-family: 'Barlow', sans-serif;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .checkout-field input:focus,
+        .checkout-field select:focus,
+        .checkout-field textarea:focus {
+            border-color: var(--leather);
+        }
+
+        .checkout-summary {
+            position: sticky;
+            top: 100px;
+        }
+
+        .checkout-product {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px dashed var(--line);
+        }
+
+        .checkout-product-name {
+            font-weight: 600;
+        }
+
+        .checkout-totals {
+            margin-top: 20px;
+        }
+
+        .checkout-total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .checkout-grand-total {
+            border-top: 2px solid var(--brass);
+            padding-top: 16px;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .checkout-submit {
+            width: 100%;
+            margin-top: 22px;
+        }
+
+        .checkout-error {
+            color: #a32626;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .checkout-back {
+            display: inline-block;
+            margin-top: 20px;
+            color: var(--leather);
+            font-weight: 600;
+        }
+
+        @media(max-width: 800px) {
+            .checkout-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .checkout-summary {
+                position: static;
+            }
+        }
+
+        @media(max-width: 550px) {
+            .checkout-fields {
+                grid-template-columns: 1fr;
+            }
+
+            .checkout-field.full {
+                grid-column: auto;
+            }
+
+            .checkout-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<header class="site">
+        <div class="nav">
+
+            <a class="logo" href="{% url 'inicio' %}">
+                TOWERSHOPP<span class="dot">·</span>
+            </a>
+
+            <nav class="links">
+                <a href="{% url 'categorias' %}">Categorías</a>
+                <a href="{% url 'productos' %}">Productos</a>
+                <a href="{% url 'servicios' %}">Servicios</a>
+                <a href="{% url 'inicio' %}#historia">Nosotros</a>
+                <a href="{% url 'inicio' %}#contacto">Contacto</a>
+            </nav>
+
+            <div class="nav-right">
+                <button class="cart-btn" id="cartBtn">
+                    Carrito <span id="cartCount">0</span>
+                </button>
+            </div>
+
+        </div>
+    </header>
+
+<main class="checkout-page">
+
+    <div class="wrap">
+
+        <div class="checkout-title">
+            <h1>Finalizar compra</h1>
+            <p>Completa tus datos para recibir tu pedido.</p>
+        </div>
+
+        <div class="checkout-grid">
+
+            <div>
+
+                <form id="checkoutForm"
+                      method="POST"
+                      action="{% url 'finalizar_compra' %}">
+
+                    {% csrf_token %}
+
+                    <input type="hidden" name="carrito" id="carritoInput">
+
+                    <div class="checkout-card">
+
+                        <h2>01. Datos del cliente</h2>
+
+                        <div class="checkout-fields">
+
+                            <div class="checkout-field full">
+                                <label>Nombre completo *</label>
+                                <input type="text" name="nombre" required maxlength="150">
+                            </div>
+
+                            <div class="checkout-field">
+                                <label>Correo electrónico *</label>
+                                <input type="email" name="correo" required>
+                            </div>
+
+                            <div class="checkout-field">
+                                <label>Teléfono *</label>
+                                <input type="tel" name="telefono" required maxlength="20">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="checkout-card">
+
+                        <h2>02. Dirección de envío</h2>
+
+                        <div class="checkout-fields">
+
+                            <div class="checkout-field full">
+                                <label>Calle *</label>
+                                <input type="text" name="calle" required maxlength="150">
+                            </div>
+
+                            <div class="checkout-field">
+                                <label>Número exterior *</label>
+                                <input type="text" name="numero_exterior" required maxlength="20">
+                            </div>
+
+                            <div class="checkout-field">
+                                <label>Número interior</label>
+                                <input type="text" name="numero_interior" maxlength="20">
+                            </div>
+
+                            <div class="checkout-field">
+                                <label>Colonia *</label>
+                                <input type="text" name="colonia" required maxlength="100">
+                            </div>
+
+                            <div class="checkout-field">
+                                <label>Municipio *</label>
+                                <input type="text" name="municipio" required maxlength="100">
+                            </div>
+
+                            <div class="checkout-field">
+                                <label>Estado *</label>
+                                <input type="text" name="estado_direccion" required maxlength="100">
+                            </div>
+
+                            <div class="checkout-field">
+                                <label>Código postal *</label>
+                                <input type="text" name="codigo_postal" required maxlength="10">
+                            </div>
+
+                            <div class="checkout-field full">
+                                <label>Referencias de entrega</label>
+                                <textarea name="referencias" rows="3"></textarea>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+<div class="checkout-card">
+    <h2>03. Método de pago</h2>
+
+    <input type="hidden" name="metodo_pago" value="tarjeta">
+
+    <div class="checkout-field full">
+        <label>Nombre del titular *</label>
+        <input
+            type="text"
+            id="titularTarjeta"
+            placeholder="Nombre como aparece en la tarjeta"
+            autocomplete="off"
+            required>
+    </div>
+
+    <div class="checkout-field full">
+        <label>Número de tarjeta *</label>
+        <input
+            type="text"
+            id="numeroTarjeta"
+            placeholder="0000 0000 0000 0000"
+            maxlength="19"
+            inputmode="numeric"
+            autocomplete="off"
+            required>
+    </div>
+
+    <div class="checkout-fields">
+
+        <div class="checkout-field">
+            <label>Fecha de vencimiento *</label>
+            <input
+                type="text"
+                id="fechaTarjeta"
+                placeholder="MM/AA"
+                maxlength="5"
+                inputmode="numeric"
+                autocomplete="off"
+                required>
+        </div>
+
+        <div class="checkout-field">
+            <label>CVV *</label>
+            <input
+                type="password"
+                id="cvvTarjeta"
+                placeholder="123"
+                maxlength="3"
+                inputmode="numeric"
+                autocomplete="off"
+                required>
+        </div>
+
+    </div>
+
+    <p class="payment-notice">
+        
+    </p>
+</div>
+
+                </form>
+
+            </div>
+
+
+            <div class="checkout-summary">
+
+                <div class="checkout-card">
+
+                    <h2>Resumen de compra</h2>
+
+                    <div id="checkoutProducts">
+                        Cargando productos...
+                    </div>
+
+                    <div class="checkout-totals">
+
+                        <div class="checkout-total-row">
+                            <span>Subtotal</span>
+                            <strong id="checkoutSubtotal">$0.00</strong>
+                        </div>
+
+                        <div class="checkout-total-row">
+                            <span>Envío</span>
+                            <strong id="checkoutShipping">$99.00</strong>
+                        </div>
+
+                        <div class="checkout-total-row checkout-grand-total">
+                            <span>Total</span>
+                            <strong id="checkoutTotal">$0.00</strong>
+                        </div>
+
+                    </div>
+
+                    <button
+                        type="submit"
+                        form="checkoutForm"
+                        class="btn btn-primary checkout-submit">
+
+                        CONFIRMAR PEDIDO
+
+                    </button>
+
+                    <a href="{% url 'productos' %}" class="checkout-back">
+                        ← Regresar a productos
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<div class="overlay" id="overlay"></div>
+
+<aside class="cart-drawer" id="cartDrawer" aria-label="Carrito de compras">
+    <div class="cart-head">
+        <h3>Tu carrito</h3>
+        <button class="cart-close" id="cartClose" aria-label="Cerrar carrito">×</button>
+    </div>
+
+    <div class="cart-items" id="cartItems"></div>
+
+    <div class="cart-foot">
+        <div class="cart-total">
+            <span>Total</span>
+            <span id="cartTotal">$0</span>
+        </div>
+
+        <button class="btn btn-primary" style="width:100%;" id="checkoutBtn">
+            Finalizar compra
+        </button>
+    </div>
+</aside>
+
+{{ productos_db|json_script:"productos-db" }}
+
+<script>
+(function () {
+
+    const CART_KEY = 'towershopp_cart';
+    const ENVIO = 99;
+
+    const productosDB = JSON.parse(
+        document.getElementById('productos-db').textContent
+    );
+
+    const carrito = JSON.parse(
+        localStorage.getItem(CART_KEY) || '{}'
+    );
+
+    const contenedor = document.getElementById('checkoutProducts');
+    const formulario = document.getElementById('checkoutForm');
+
+    
+// FORMATO DEL NÚMERO DE TARJETA
+const numeroTarjeta = document.getElementById('numeroTarjeta');
+
+numeroTarjeta.addEventListener('input', function () {
+    let numeros = this.value.replace(/\D/g, '').slice(0, 16);
+
+    this.value = numeros.replace(/(\d{4})(?=\d)/g, '$1 ');
+});
+
+
+// FORMATO AUTOMÁTICO DE FECHA MM/AA
+const fechaTarjeta = document.getElementById('fechaTarjeta');
+
+function validarFechaTarjeta() {
+    const valor = fechaTarjeta.value;
+
+    fechaTarjeta.setCustomValidity('');
+
+    if (valor.length === 0) return;
+
+    if (!/^\d{2}\/\d{2}$/.test(valor)) {
+        fechaTarjeta.setCustomValidity(
+            'Escribe la fecha en formato MM/AA.'
+        );
+        return;
+    }
+
+    const partes = valor.split('/');
+    const mes = Number(partes[0]);
+    const anio = Number(partes[1]);
+
+    if (mes < 1 || mes > 12) {
+        fechaTarjeta.setCustomValidity(
+            'El mes debe estar entre 01 y 12.'
+        );
+        return;
+    }
+
+    if (anio < 26) {
+        fechaTarjeta.setCustomValidity(
+            'El año debe ser 26 o posterior.'
+        );
+        return;
+    }
+
+    const ahora = new Date();
+    const anioActual = ahora.getFullYear() % 100;
+    const mesActual = ahora.getMonth() + 1;
+
+    if (
+        anio < anioActual ||
+        (anio === anioActual && mes < mesActual)
+    ) {
+        fechaTarjeta.setCustomValidity(
+            'La tarjeta está vencida.'
+        );
+    }
+}
+
+fechaTarjeta.addEventListener('input', function () {
+    let numeros = this.value.replace(/\D/g, '').slice(0, 4);
+
+    // Validar mes
+    if (numeros.length >= 2) {
+        const mes = Number(numeros.slice(0, 2));
+
+        if (mes < 1 || mes > 12) {
+            numeros = numeros.slice(0, 1);
+        }
+    }
+
+    // Validar año mínimo 26
+    if (numeros.length === 4) {
+        const anio = Number(numeros.slice(2, 4));
+
+        if (anio < 26) {
+            numeros = numeros.slice(0, 2);
+        }
+    }
+
+    // Agregar diagonal automáticamente
+    if (numeros.length > 2) {
+        this.value = numeros.slice(0, 2) + '/' + numeros.slice(2);
+    } else {
+        this.value = numeros;
+    }
+
+    validarFechaTarjeta();
+});
+
+fechaTarjeta.addEventListener('blur', validarFechaTarjeta);
+
+// CVV: SOLAMENTE 3 NÚMEROS
+const cvvTarjeta = document.getElementById('cvvTarjeta');
+
+cvvTarjeta.addEventListener('input', function () {
+    this.value = this.value.replace(/\D/g, '').slice(0, 3);
+});
+
+    const productosSeleccionados = [];
+    let subtotal = 0;
+
+    function dinero(valor) {
+        return '$' + valor.toLocaleString('es-MX', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+
+    contenedor.innerHTML = '';
+
+    Object.entries(carrito).forEach(([id, cantidad]) => {
+
+        const producto = productosDB.find(
+            p => String(p.id) === String(id)
+        );
+
+        if (!producto) return;
+
+        const cantidadNumerica = Number(cantidad);
+
+        if (!Number.isInteger(cantidadNumerica) ||
+            cantidadNumerica < 1 ||
+            cantidadNumerica > 99) {
+            return;
+        }
+
+        const precio = Number(producto.precio);
+        const importe = precio * cantidadNumerica;
+
+        subtotal += importe;
+
+        productosSeleccionados.push({
+            id: producto.id,
+            cantidad: cantidadNumerica
+        });
+
+        const fila = document.createElement('div');
+        fila.className = 'checkout-product';
+
+        const nombre = document.createElement('span');
+        nombre.className = 'checkout-product-name';
+        nombre.textContent = producto.nombre + ' × ' + cantidadNumerica;
+
+        const importeTexto = document.createElement('strong');
+        importeTexto.textContent = dinero(importe);
+
+        fila.appendChild(nombre);
+        fila.appendChild(importeTexto);
+
+        contenedor.appendChild(fila);
+
+    });
+
+    document.getElementById('checkoutSubtotal').textContent =
+        dinero(subtotal);
+
+    document.getElementById('checkoutShipping').textContent =
+        dinero(ENVIO);
+
+    document.getElementById('checkoutTotal').textContent =
+        dinero(subtotal + ENVIO);
+
+    if (productosSeleccionados.length === 0) {
+
+        contenedor.textContent = 'Tu carrito está vacío.';
+
+        formulario.addEventListener('submit', function (event) {
+            event.preventDefault();
+            alert('Agrega productos antes de finalizar tu compra.');
+        });
+
+        return;
+    }
+
+    formulario.addEventListener('submit', function () {
+
+        document.getElementById('carritoInput').value =
+            JSON.stringify(productosSeleccionados);
+
+    });
+
+})();
+</script>
+
+<script src="{% static 'tienda/script.js' %}"></script>
+
+</body>
+</html>

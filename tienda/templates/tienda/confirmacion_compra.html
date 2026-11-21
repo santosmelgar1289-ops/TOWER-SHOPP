@@ -1,0 +1,255 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Compra confirmada - TOWERSHOPP</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="{% static 'tienda/style.css' %}">
+
+<style>
+    .confirmation-page {
+        min-height: 75vh;
+        padding: 65px 20px;
+    }
+
+    .confirmation-box {
+        max-width: 750px;
+        margin: auto;
+        padding: 35px;
+        background: var(--paper);
+        border: 1px solid var(--brass);
+    }
+
+    .confirmation-box h1 {
+        font-family: 'Barlow Condensed', sans-serif;
+        font-size: 2.5rem;
+        color: var(--leather-dark);
+    }
+
+    .confirmation-icon {
+        font-size: 55px;
+        margin-bottom: 15px;
+    }
+
+    .confirmation-section {
+        border-top: 1px dashed var(--brass);
+        padding: 20px 0;
+    }
+
+    .confirmation-section h2 {
+        font-family: 'Barlow Condensed', sans-serif;
+        font-size: 1.5rem;
+    }
+
+    .confirmation-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 10px 0;
+        border-bottom: 1px dashed var(--line);
+    }
+
+    .confirmation-total {
+        font-size: 1.3rem;
+        font-weight: 700;
+        border-top: 2px solid var(--brass);
+        padding-top: 18px;
+    }
+
+    .confirmation-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 25px;
+    }
+
+    .confirmation-error {
+        color: #a32626;
+        font-weight: 600;
+    }
+
+    @media(max-width: 550px) {
+        .confirmation-box {
+            padding: 20px;
+        }
+
+        .confirmation-row {
+            flex-direction: column;
+        }
+    }
+</style>
+
+</head>
+
+<body>
+ <header class="site">
+        <div class="nav">
+
+            <a class="logo" href="{% url 'inicio' %}">
+                TOWERSHOPP<span class="dot">·</span>
+            </a>
+
+            <nav class="links">
+                <a href="{% url 'categorias' %}">Categorías</a>
+                <a href="{% url 'productos' %}">Productos</a>
+                <a href="{% url 'servicios' %}">Servicios</a>
+                <a href="{% url 'inicio' %}#historia">Nosotros</a>
+                <a href="{% url 'inicio' %}#contacto">Contacto</a>
+            </nav>
+
+            <div class="nav-right">
+                <button class="cart-btn" id="cartBtn">
+                    Carrito <span id="cartCount">0</span>
+                </button>
+            </div>
+
+        </div>
+    </header>
+
+
+<main class="confirmation-page">
+
+<div class="confirmation-box">
+
+    {% if error %}
+
+        <div class="confirmation-error">
+            <h1>No se pudo completar tu pedido</h1>
+            <p>{{ error }}</p>
+        </div>
+
+        <a href="{% url 'productos' %}" class="btn btn-primary">
+            Regresar a productos
+        </a>
+
+    {% else %}
+
+        <div class="confirmation-icon">✓</div>
+
+        <h1>¡Gracias por tu compra!</h1>
+
+        <p>
+            Tu pedido ha sido registrado correctamente en TOWER SHOPP.
+        </p>
+
+        <div class="confirmation-section">
+
+            <h2>Información del pedido</h2>
+
+            <div class="confirmation-row">
+                <span>Número de pedido</span>
+                <strong>#{{ pedido.id }}</strong>
+            </div>
+
+            <div class="confirmation-row">
+                <span>Estado</span>
+                <strong>{{ pedido.estado }}</strong>
+            </div>
+
+            <div class="confirmation-row">
+                <span>Método de pago</span>
+                <strong>{{ pedido.get_metodo_pago_display }}</strong>
+            </div>
+
+        </div>
+
+        <div class="confirmation-section">
+
+            <h2>Productos adquiridos</h2>
+
+            {% for detalle in detalles %}
+
+                <div class="confirmation-row">
+                    <span>
+                        {{ detalle.producto.nombre }}
+                        × {{ detalle.cantidad }}
+                    </span>
+
+                    <strong>
+                        ${{ detalle.precio_unitario|floatformat:2 }}
+                    </strong>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="confirmation-section">
+
+            <h2>Dirección de entrega</h2>
+
+            <p>
+                {{ pedido.calle }} #{{ pedido.numero_exterior }}
+
+                {% if pedido.numero_interior %}
+                    Interior {{ pedido.numero_interior }}
+                {% endif %}
+            </p>
+
+            <p>
+                {{ pedido.colonia }},
+                {{ pedido.municipio }},
+                {{ pedido.estado_direccion }}.
+            </p>
+
+            <p>
+                Código postal: {{ pedido.codigo_postal }}
+            </p>
+
+        </div>
+
+        <div class="confirmation-section">
+
+            <h2>Resumen de pago</h2>
+
+            <div class="confirmation-row">
+                <span>Subtotal</span>
+                <strong>${{ pedido.subtotal|floatformat:2 }}</strong>
+            </div>
+
+            <div class="confirmation-row">
+                <span>Envío</span>
+                <strong>${{ pedido.costo_envio|floatformat:2 }}</strong>
+            </div>
+
+            <div class="confirmation-row confirmation-total">
+                <span>Total pagado</span>
+                <strong>${{ pedido.total|floatformat:2 }}</strong>
+            </div>
+
+        </div>
+
+        <p>
+            Este comprobante corresponde a una simulación de compra
+            con fines académicos.
+        </p>
+
+        <div class="confirmation-actions">
+
+            <a href="{% url 'productos' %}" class="btn btn-primary">
+                Seguir comprando
+            </a>
+
+            <a href="{% url 'inicio' %}" class="btn btn-primary">
+                Ir al inicio
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+</main>
+
+</body>
+</html>

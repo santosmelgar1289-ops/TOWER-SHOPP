@@ -1,0 +1,349 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOWERSHOPP — Botas y pantalones de trabajo</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="{% static 'tienda/style.css' %}">
+</head>
+<body>
+
+<header class="site">
+  <div class="nav">
+    <a class="logo" href="#top">TOWERSHOPP<span class="dot">.</span></a>
+    <nav class="links" id="navLinks">
+      <a href="{% url 'categorias' %}">Categorías</a>
+      <a href="{% url 'productos' %}">Productos</a>
+      <a href="{% url 'servicios' %}">Servicios</a>
+      <a href="#historia">Nosotros</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <div class="nav-right">
+      <button class="cart-btn" id="cartBtn" aria-haspopup="true" aria-controls="cartDrawer">
+        Carrito <span class="cart-count" id="cartCount">0</span>
+      </button>
+      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <p class="kicker">Botas y pantalones de trabajo — hechos para durar</p>
+        <h1>Vístete como quien no le teme al trabajo duro</h1>
+        <p class="lead">En TOWERSHOPP encuentras botas de piel y pantalones de mezclilla pensados para el campo, el rancho y la calle. Materiales resistentes, corte auténtico y el estilo vaquero de siempre.</p>
+        <div class="hero-ctas">
+          <a href="{% url 'productos' %}" class="btn btn-primary">
+            Ver productos
+              </a>
+
+          <a href="{% url 'categorias' %}" class="btn btn-secondary">
+            Explorar categorías
+              </a>
+        </div>
+      </div>
+      <div class="hero-art">
+        <img src="{% static 'tienda/img/principal.jpeg' %}" alt="TOWERSHOPP">
+      </div>
+    </div>
+  </section>
+
+  <div class="stitch"></div>
+
+
+  <div class="stitch"></div>
+
+  
+
+  <div class="stitch"></div>
+
+  
+  <section class="story" id="historia">
+    <div class="wrap">
+      <div>
+        <h2>De familia vaquera a tu clóset</h2>
+        <p>TOWERSHOPP nació en un taller familiar donde se reparaban botas de trabajo para gente del campo. Hoy seguimos esa misma idea: prendas que aguantan jornadas largas, no solo fotos bonitas.</p>
+        <p>Elegimos piel curtida y mezclilla gruesa porque sabemos que nuestros clientes las van a usar de verdad — trabajando, viajando o simplemente viviendo su día a día.</p>
+      </div>
+      <div class="values">
+        <div class="value">
+          <div>
+            <h4>Materiales que aguantan</h4>
+            <p>Piel genuina y mezclilla reforzada, seleccionadas para resistir el uso diario.</p>
+          </div>
+        </div>
+        <div class="value">
+          <div>
+            <h4>Tallas para cada quien</h4>
+            <p>Guía de tallas clara y cambios sencillos si algo no ajusta bien.</p>
+          </div>
+        </div>
+        <div class="value">
+          <div>
+            <h4>Entrega a todo el país</h4>
+            <p>Empacamos con cuidado y avisamos cada paso del envío.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="stitch"></div>
+ <section id="testimonios">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>Reseñas de nuestros productos</h2>
+        <p>Lo que opinan nuestros clientes.</p>
+      </div>
+    </div>
+
+{% if request.user.is_staff %}
+  <p style="margin-bottom: 20px;">
+    <button
+      type="button"
+      class="btn btn-primary"
+      onclick="document.getElementById('nueva-resena').showModal()">
+      Agregar reseña
+    </button>
+  </p>
+
+  <dialog id="nueva-resena" class="modal-resena">
+    <h2>Agregar reseña</h2>
+
+    <form method="post" action="{% url 'crear_resena' %}">
+      {% csrf_token %}
+
+      <label for="nuevo-producto">Producto</label>
+      <select id="nuevo-producto" name="producto" required>
+        <option value="">Selecciona un producto</option>
+        {% for producto in productos_resena %}
+          <option value="{{ producto.pk }}">
+            {{ producto.nombre }}
+          </option>
+        {% endfor %}
+      </select>
+
+      <label for="nuevo-nombre">Nombre</label>
+      <input
+        id="nuevo-nombre"
+        type="text"
+        name="nombre"
+        maxlength="100"
+        required>
+
+      <label for="nuevo-comentario">Comentario</label>
+      <textarea
+        id="nuevo-comentario"
+        name="comentario"
+        rows="4"
+        maxlength="1000"
+        required></textarea>
+
+      <div class="modal-acciones">
+        <button type="submit" class="btn btn-primary">
+          Guardar reseña
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-ghost"
+          onclick="this.closest('dialog').close()">
+          Cancelar
+        </button>
+      </div>
+    </form>
+  </dialog>
+{% endif %}
+
+    <div class="testi-grid">
+      {% for resena in resenas %}
+        <div class="testi">
+          <h3>{{ resena.producto.nombre }}</h3>
+          <p class="quote">{{ resena.comentario }}</p>
+
+          <div class="who">
+            <div class="avatar">{{ resena.nombre|first }}</div>
+            <div>
+              <strong>{{ resena.nombre }}</strong>
+              <span>{{ resena.fecha|date:"d/m/Y" }}</span>
+            </div>
+          </div>
+
+          {% if request.user.is_staff %}
+            <div style="display:flex; gap:10px; margin-top:20px;">
+              <button
+                type="button"
+                class="btn btn-primary"
+                onclick="document.getElementById('editar-{{ resena.pk }}').showModal()">
+                Editar
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-ghost"
+                onclick="document.getElementById('eliminar-{{ resena.pk }}').showModal()">
+                Eliminar
+              </button>
+            </div>
+
+            <dialog id="editar-{{ resena.pk }}" class="modal-resena">
+              <h2>Editar reseña</h2>
+              <p>{{ resena.producto.nombre }}</p>
+
+              <form method="post"
+                    action="{% url 'editar_resena' resena.pk %}">
+                {% csrf_token %}
+
+                <label for="nombre-{{ resena.pk }}">Nombre</label>
+                <input
+                  id="nombre-{{ resena.pk }}"
+                  type="text"
+                  name="nombre"
+                  value="{{ resena.nombre }}"
+                  maxlength="100"
+                  required>
+
+                <label for="comentario-{{ resena.pk }}">Comentario</label>
+                <textarea
+                  id="comentario-{{ resena.pk }}"
+                  name="comentario"
+                  rows="4"
+                  maxlength="1000"
+                  required>{{ resena.comentario }}</textarea>
+
+                <div class="modal-acciones">
+                  <button type="submit" class="btn btn-primary">
+                    Guardar cambios
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-ghost"
+                    onclick="this.closest('dialog').close()">
+                    Cancelar
+                  </button>
+                </div>
+              </form>
+            </dialog>
+
+            <dialog id="eliminar-{{ resena.pk }}" class="modal-resena">
+              <h2>Eliminar reseña</h2>
+              <p>¿Deseas eliminar la reseña de {{ resena.nombre }}?</p>
+              <p>Esta acción no se puede deshacer.</p>
+
+              <form method="post"
+                    action="{% url 'eliminar_resena' resena.pk %}">
+                {% csrf_token %}
+
+                <div class="modal-acciones">
+                  <button type="submit" class="btn btn-primary">
+                    Sí, eliminar
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-ghost"
+                    onclick="this.closest('dialog').close()">
+                    Cancelar
+                  </button>
+                </div>
+              </form>
+            </dialog>
+          {% endif %}
+        </div>
+      {% empty %}
+        <p>Todavía no hay reseñas.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+  <section class="newsletter">
+    <div class="wrap">
+      <div>
+        <h3>Ofertas antes que a nadie</h3>
+        <p>Deja tu correo y nosotros te avisamos cuando lleguen modelos nuevos.</p>
+      </div>
+      <div>
+      <form class="subscribe" id="subForm" method="POST" action="{% url 'suscribirse' %}">
+         {% csrf_token %}
+        <input type="email" id="subEmail" name="email" placeholder="tu@correo.com" required>
+        <button type="submit" class="btn btn-primary">Suscribirme</button>
+      </form>
+      <div class="sub-msg" id="subMsg"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+{{ productos_db|json_script:"productos-db" }}
+
+<footer class="site" id="contacto">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h5>TOWERSHOPP</h5>
+        <p style="line-height:1.5; font-size:0.92rem; max-width:32ch;">Botas y pantalones de trabajo con estilo vaquero. Hecho para gente que no le baja al ritmo.</p>
+      </div>
+      <div>
+        <h5>Tienda</h5>
+        <ul>
+          <li><a href="#categorias">Categorías</a></li>
+          <li><a href="#productos">Productos</a></li>
+          <li><a href="#historia">Nuestra historia</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Contacto</h5>
+        <ul>
+          <li><a href="mailto:JZE@towershopp.mx">JZE@towershopp.mx</a></li>
+          <li><a href="tel:+528311102472">+52 831 110 2472</a></li>
+          <li>Ciudad Mante, Tamaulipas, México</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 TOWERSHOPP. Todos los derechos reservados.</span>
+      <span>Sitio — proyecto escolar</span>
+    </div>
+  </div>
+</footer>
+
+<div class="overlay" id="overlay"></div>
+<aside class="cart-drawer" id="cartDrawer" aria-label="Carrito de compras">
+  <div class="cart-head">
+    <h3>Tu carrito</h3>
+    <button class="cart-close" id="cartClose" aria-label="Cerrar carrito">×</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-foot">
+    <div class="cart-total"><span>Total</span><span id="cartTotal">$0</span></div>
+    <button class="btn btn-primary" style="width:100%;" id="checkoutBtn">Finalizar compra</button>
+  </div>
+</aside>
+
+<script src="{% static 'tienda/script.js' %}"></script>
+
+<a
+    href="https://wa.me/528311102472?text=Hola%2C%20estoy%20visitando%20TOWER%20SHOPP%20y%20tengo%20una%20duda."
+    class="whatsapp-float"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Contactar por WhatsApp">
+
+    WhatsApp
+</a>
+
+</body>
+</html>

@@ -1,0 +1,287 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Categorías - TOWERSHOPP</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Rye&family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'tienda/style.css' %}">
+</head>
+
+
+<body>
+
+<header class="site">
+    <div class="nav">
+
+        <a class="logo" href="{% url 'inicio' %}">
+            TOWERSHOPP<span class="dot">.</span>
+        </a>
+
+        <nav class="links" id="navLinks">
+          <a href="{% url 'categorias' %}">Categorías</a>
+          <a href="{% url 'productos' %}">Productos</a>
+          <a href="{% url 'servicios' %}">Servicios</a>
+          <a href="{% url 'inicio' %}#historia">Nosotros</a>
+          <a href="{% url 'inicio' %}#contacto">Contacto</a>
+         </nav>
+
+        <div class="nav-right">
+            <button class="cart-btn" id="cartBtn">
+                Carrito <span id="cartCount">0</span>
+            </button>
+        </div>
+
+    </div>
+</header>
+
+
+<main>
+
+
+    <!-- SEPARADOR -->
+    <div class="stitch"></div>
+
+
+    <!-- CATEGORÍAS -->
+
+   <section id="categorias">
+
+    <div class="wrap">
+
+        <div class="section-head">
+
+            <div>
+
+                <h1>Lo que trabajamos</h1>
+
+                <p>
+                    Tres líneas pensadas para distintos oficios y ocasiones,
+                    sin perder el sello vaquero.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="cat-grid">
+
+
+            <!-- BOTAS -->
+
+            <div class="cat-card">
+
+                <svg
+                    class="cat-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6">
+
+                    <path d="M6 2h6v6l4 3.5c1 .8 1.6 2 1.6 3.4v3.6a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18.5V4.5A1.5 1.5 0 0 1 5 3h1z"/>
+
+                    <path d="M6 8h6"/>
+
+                </svg>
+
+
+                <h3>
+                    Botas de trabajo
+                </h3>
+
+
+                <p>
+                    Piel gruesa, punta reforzada y suela
+                    antiderrapante para el rancho, la obra o la ciudad.
+                </p>
+
+
+                <a
+                  href="{% url 'productos' %}?categoria=Botas"
+                  class="cat-link">
+
+                 Ver botas
+
+                 </a>
+
+            </div>
+
+
+
+            <!-- PANTALONES -->
+
+            <div class="cat-card">
+
+                <svg
+                    class="cat-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6">
+
+                    <path d="M7 2h10l1 4-2 15h-4l-1-9-1 9H6L4 6z"/>
+
+                </svg>
+
+
+                <h3>
+                    Pantalones de mezclilla
+                </h3>
+
+
+                <p>
+                    Cortes recto, bootcut y slim en mezclilla
+                    de trabajo, resistentes al uso diario.
+                </p>
+
+
+                <a
+                  href="{% url 'productos' %}?categoria=Pantalones"
+                 class="cat-link">
+
+                  Ver pantalones
+
+                  </a>
+
+            </div>
+
+
+
+            <!-- ACCESORIOS -->
+
+            <div class="cat-card">
+
+                <svg
+                    class="cat-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6">
+
+                    <path d="M4 8c0-3 3-5 8-5s8 2 8 5-3 3-8 3-8-2-8-3z"/>
+
+                    <path d="M4 8v3c0 3 3 5 8 5s8-2 8-5V8"/>
+
+                    <circle
+                        cx="12"
+                        cy="8"
+                        r="2"/>
+
+                </svg>
+
+
+                <h3>
+                    Cintos y accesorios
+                </h3>
+
+
+                <p>
+                    Cintos de piel, hebillas y detalles para
+                    completar el look de la cabeza a los pies.
+                </p>
+
+
+                <a
+                 href="{% url 'productos' %}?categoria=Accesorios"
+                 class="cat-link">
+
+                  Ver accesorios
+
+                 </a>
+            </div>
+
+
+        </div>
+
+    </div>
+
+</section>
+
+
+    <!-- SEPARADOR -->
+    <div class="stitch"></div>
+
+
+</main>
+
+{{ productos_db|json_script:"productos-db" }}
+
+<!-- CARRITO -->
+
+<div class="overlay" id="overlay"></div>
+
+
+<aside
+    class="cart-drawer"
+    id="cartDrawer">
+
+    <div class="cart-head">
+
+        <h3>
+            Tu carrito
+        </h3>
+
+        <button
+            class="cart-close"
+            id="cartClose"
+            aria-label="Cerrar carrito">
+
+            ×
+
+        </button>
+
+    </div>
+
+
+    <div
+        class="cart-items"
+        id="cartItems">
+    </div>
+
+
+    <div class="cart-foot">
+
+        <div class="cart-total">
+
+            <span>
+                Total
+            </span>
+
+            <span id="cartTotal">
+                $0
+            </span>
+
+        </div>
+
+
+        <button
+            class="btn btn-primary"
+            style="width:100%;"
+            id="checkoutBtn">
+
+            Finalizar compra
+
+        </button>
+
+    </div>
+
+</aside>
+
+
+<!-- JAVASCRIPT -->
+
+<script src="{% static 'tienda/script.js' %}"></script>
+
+
+</body>
+
+</html>

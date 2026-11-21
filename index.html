@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOWERSHOPP — Botas y pantalones de trabajo</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site">
+  <div class="nav">
+    <a class="logo" href="#top">TOWERSHOPP<span class="dot">.</span></a>
+    <nav class="links" id="navLinks">
+      <a href="#categorias">Categorías</a>
+      <a href="#productos" id="productosNav">Productos</a>
+      <a href="#servicios">Servicios</a>
+      <a href="#historia">Nosotros</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <div class="nav-right">
+      <button class="cart-btn" id="cartBtn" aria-haspopup="true" aria-controls="cartDrawer">
+        Carrito <span class="cart-count" id="cartCount">0</span>
+      </button>
+      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <p class="kicker">Botas y pantalones de trabajo — hechos para durar</p>
+        <h1>Vístete como quien no le teme al trabajo duro</h1>
+        <p class="lead">En TOWERSHOPP encuentras botas de piel y pantalones de mezclilla pensados para el campo, el rancho y la calle. Materiales resistentes, corte auténtico y el estilo vaquero de siempre.</p>
+        <div class="hero-ctas">
+          <a href="#productos" class="btn btn-primary">Ver productos</a>
+          <a href="#categorias" class="btn btn-ghost">Explorar categorías</a>
+        </div>
+      </div>
+      <div class="hero-art">
+        <img src= "img/principal.jpeg" alt="TOWERSHOPP">
+      </div>
+    </div>
+  </section>
+
+  <div class="stitch"></div>
+
+  <section id="categorias">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>Lo que trabajamos</h2>
+          <p>Tres líneas pensadas para distintos oficios y ocasiones, sin perder el sello vaquero.</p>
+        </div>
+      </div>
+      <div class="cat-grid">
+        <div class="cat-card">
+          <svg class="cat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h6v6l4 3.5c1 .8 1.6 2 1.6 3.4v3.6a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18.5V4.5A1.5 1.5 0 0 1 5 3h1z"/><path d="M6 8h6"/></svg>
+          <h3>Botas de trabajo</h3>
+          <p>Piel gruesa, punta reforzada y suela antiderrapante para el rancho, la obra o la ciudad.</p>
+          <a href="#productos" class="cat-link" data-category="Botas">Ver botas</a>
+        </div>
+        <div class="cat-card">
+          <svg class="cat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 2h10l1 4-2 15h-4l-1-9-1 9H6L4 6z"/></svg>
+          <h3>Pantalones de mezclilla</h3>
+          <p>Cortes recto, bootcut y slim en mezclilla de trabajo, resistentes al uso diario.</p>
+          <a href="#productos" class="cat-link" data-category="Pantalones">Ver pantalones</a>
+        </div>
+        <div class="cat-card">
+          <svg class="cat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8c0-3 3-5 8-5s8 2 8 5-3 3-8 3-8 0-8-3z"/><path d="M4 8v3c0 3 3 5 8 5s8-2 8-5V8"/><circle cx="12" cy="8" r="2"/></svg>
+          <h3>Cintos y accesorios</h3>
+          <p>Cintos de piel, hebillas y detalles para completar el look de la cabeza a los pies.</p>
+          <a href="#productos" class="cat-link" data-category="Accesorios">Ver accesorios</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="stitch"></div>
+
+  <section id="productos">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>Productos destacados</h2>
+          <p>Una selección de nuestras botas y pantalones más pedidos este mes.</p>
+        </div>
+      </div>
+      <!-- Este contenedor lo llena script.js con los productos del arreglo PRODUCTS -->
+      <div class="prod-grid" id="prodGrid"></div>
+    </div>
+  </section>
+
+  <div class="stitch"></div>
+
+  <section id="servicios">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>Servicios</h2>
+          <p>Además de vender, le damos mantenimiento a tu ropa y calzado de trabajo.</p>
+        </div>
+      </div>
+      <div class="serv-grid">
+        <div class="serv-card">
+          <svg class="serv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 2h10l1 4-2 15h-4l-1-9-1 9H6L4 6z"/><path d="M9 9h6"/></svg>
+          <h3>Almidonado de pantalones</h3>
+          <p class="serv-desc">Dejamos tu mezclilla con caída firme y acabado de estreno, lista para planchar filo.</p>
+          <div class="serv-meta">
+            <span class="serv-price">$60</span>
+            <span class="serv-time">Listo en 24 h</span>
+          </div>
+        </div>
+        <div class="serv-card">
+          <svg class="serv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h6v6l4 3.5c1 .8 1.6 2 1.6 3.4v3.6a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18.5V4.5A1.5 1.5 0 0 1 5 3h1z"/><path d="M3 21h9"/></svg>
+          <h3>Lavado de botas</h3>
+          <p class="serv-desc">Limpieza profunda de piel, quitamos manchas y barro sin dañar el color ni la costura.</p>
+          <div class="serv-meta">
+            <span class="serv-price">$90</span>
+            <span class="serv-time">Listo en 48 h</span>
+          </div>
+        </div>
+        <div class="serv-card">
+          <svg class="serv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 15c2-1 4-1.5 9-1.5s7 .5 9 1.5"/><path d="M6 15V9a6 6 0 0 1 12 0v6"/><path d="M4 15h16v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>
+          <h3>Lavado y planchado de texanas</h3>
+          <p class="serv-desc">Recuperamos la forma, el color y el brillo de tu sombrero texano de fieltro o palma.</p>
+          <div class="serv-meta">
+            <span class="serv-price">$120</span>
+            <span class="serv-time">Listo en 72 h</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="story" id="historia">
+    <div class="wrap">
+      <div>
+        <h2>De familia vaquera a tu clóset</h2>
+        <p>TOWERSHOPP nació en un taller familiar donde se reparaban botas de trabajo para gente del campo. Hoy seguimos esa misma idea: prendas que aguantan jornadas largas, no solo fotos bonitas.</p>
+        <p>Elegimos piel curtida y mezclilla gruesa porque sabemos que nuestros clientes las van a usar de verdad — trabajando, viajando o simplemente viviendo su día a día.</p>
+      </div>
+      <div class="values">
+        <div class="value">
+          <div>
+            <h4>Materiales que aguantan</h4>
+            <p>Piel genuina y mezclilla reforzada, seleccionadas para resistir el uso diario.</p>
+          </div>
+        </div>
+        <div class="value">
+          <div>
+            <h4>Tallas para cada quien</h4>
+            <p>Guía de tallas clara y cambios sencillos si algo no ajusta bien.</p>
+          </div>
+        </div>
+        <div class="value">
+          <div>
+            <h4>Entrega a todo el país</h4>
+            <p>Empacamos con cuidado y avisamos cada paso del envío.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="stitch"></div>
+<section id="testimonios">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>Reseñas de nuestros productos</h2>
+        <p>Lo que opinan nuestros clientes.</p>
+      </div>
+    </div>
+
+    <div class="testi-grid">
+      {% for resena in resenas %}
+        <div class="testi">
+          <h3>{{ resena.producto.nombre }}</h3>
+          <p class="quote">{{ resena.comentario }}</p>
+
+          <div class="who">
+            <div class="avatar">{{ resena.nombre|first }}</div>
+            <div>
+              <strong>{{ resena.nombre }}</strong>
+              <span>{{ resena.fecha|date:"d/m/Y" }}</span>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <p>Todavía no hay reseñas.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+  <section class="newsletter">
+    <div class="wrap">
+      <div>
+        <h3>Ofertas antes que a nadie</h3>
+        <p>Deja tu correo y nosotros te avisamos cuando lleguen modelos nuevos.</p>
+      </div>
+      <div>
+        <form class="subscribe" id="subForm">
+          <input type="email" id="subEmail" placeholder="tu@correo.com" required>
+          <button type="submit" class="btn btn-primary">Suscribirme</button>
+        </form>
+        <div class="sub-msg" id="subMsg"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site" id="contacto">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h5>TOWERSHOPP</h5>
+        <p style="line-height:1.5; font-size:0.92rem; max-width:32ch;">Botas y pantalones de trabajo con estilo vaquero. Hecho para gente que no le baja al ritmo.</p>
+      </div>
+      <div>
+        <h5>Tienda</h5>
+        <ul>
+          <li><a href="#categorias">Categorías</a></li>
+          <li><a href="#productos">Productos</a></li>
+          <li><a href="#historia">Nuestra historia</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Contacto</h5>
+        <ul>
+          <li><a href="mailto:JZE@towershopp.mx">JZE@towershopp.mx</a></li>
+          <li><a href="tel:+528311102472">+52 831 110 2472</a></li>
+          <li>Ciudad Mante, Tamaulipas, México</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 TOWERSHOPP. Todos los derechos reservados.</span>
+      <span>Sitio — proyecto escolar</span>
+    </div>
+  </div>
+</footer>
+
+<div class="overlay" id="overlay"></div>
+<aside class="cart-drawer" id="cartDrawer" aria-label="Carrito de compras">
+  <div class="cart-head">
+    <h3>Tu carrito</h3>
+    <button class="cart-close" id="cartClose" aria-label="Cerrar carrito">×</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-foot">
+    <div class="cart-total"><span>Total</span><span id="cartTotal">$0</span></div>
+    <button class="btn btn-primary" style="width:100%;" id="checkoutBtn">Finalizar compra</button>
+  </div>
+</aside>
+
+<script src="script.js"></script>
+</body>
+</html>
