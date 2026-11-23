@@ -25,3 +25,7 @@ db.sqlite3-journal
 
 # Respaldos de información privada
 respaldo_towershopp.json
+
+# Archivos de respaldo y estáticos generados
+respaldo_towershopp_utf8.json
+staticfiles/

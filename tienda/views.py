@@ -1,5 +1,7 @@
 
 import json
+import urllib.request
+import urllib.error
 from decimal import Decimal
 
 from django.db import transaction
@@ -14,6 +16,40 @@ from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
 
 from .models import Categoria, Producto, Cliente, Pedido, DetallePedido, Resena
+
+
+def enviar_correo_brevo(asunto, mensaje, destinatario):
+    if not settings.BREVO_API_KEY:
+        raise ValueError("No está configurada la clave API de Brevo.")
+
+    datos = {
+        "sender": {
+            "name": settings.BREVO_SENDER_NAME,
+            "email": settings.BREVO_SENDER_EMAIL,
+        },
+        "to": [
+            {"email": destinatario}
+        ],
+        "subject": asunto,
+        "textContent": mensaje,
+    }
+
+    datos_json = json.dumps(datos).encode("utf-8")
+
+    solicitud = urllib.request.Request(
+        "https://api.brevo.com/v3/smtp/email",
+        data=datos_json,
+        headers={
+            "accept": "application/json",
+            "api-key": settings.BREVO_API_KEY,
+            "content-type": "application/json",
+        },
+        method="POST",
+    )
+
+    with urllib.request.urlopen(solicitud, timeout=20) as respuesta:
+        return respuesta.status in (200, 201, 202)
+
 
 def inicio(request):
     resenas = Resena.objects.select_related("producto").all()
@@ -348,21 +384,17 @@ de compra con fines académicos.
         print("REMITENTE:", repr(settings.DEFAULT_FROM_EMAIL))
         print("USUARIO GMAIL:", repr(settings.EMAIL_HOST_USER))
 
-
         try:
-            send_mail(
+            enviar_correo_brevo(
                 asunto,
                 mensaje,
-                None,
-                [correo],
-                fail_silently=False
+                correo
             )
 
             correo_enviado = True
-
         except Exception as error:
-            print(f"Error al enviar el ticket: {error}")
-            
+            print(f"Error al enviar el ticket mediante Brevo: {error}")
+
     return render(request, 'tienda/confirmacion_compra.html', {
         'pedido': pedido,
         'detalles': pedido.detalles.select_related('producto').all(),
@@ -473,12 +505,10 @@ Estilo vaquero para quienes no le temen al trabajo duro.
 """
 
     try:
-        send_mail(
+        enviar_correo_brevo(
             asunto,
             mensaje,
-            settings.DEFAULT_FROM_EMAIL,
-            [correo],
-            fail_silently=False,
+            correo
         )
 
         return JsonResponse({
