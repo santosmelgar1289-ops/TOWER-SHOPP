@@ -11,11 +11,65 @@ from django.shortcuts import render, redirect
 from django.views.decorators.http import require_POST
 from django.shortcuts import get_object_or_404
 from django.views.decorators.http import require_http_methods
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponseBadRequest, HttpResponseForbidden
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
 
+from datetime import timedelta
+
+from django.contrib.auth import login, logout
+from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.decorators import login_required
+from django.utils import timezone
+
+from .forms import RegistroForm
+
 from .models import Categoria, Producto, Cliente, Pedido, DetallePedido, Resena
+
+def registro(request):
+    if request.user.is_authenticated:
+        return redirect("inicio")
+
+    form = RegistroForm(request.POST or None)
+
+    if request.method == "POST":
+        if form.is_valid():
+            usuario = form.save()
+            login(request, usuario)
+            return redirect("inicio")
+
+        return inicio(request, {
+            "registro_form": form,
+            "abrir_modal": "registro"
+        })
+
+    return render(request, "tienda/registro.html", {"form": form})
+
+
+def iniciar_sesion(request):
+    if request.user.is_authenticated:
+        return redirect("inicio")
+
+    form = AuthenticationForm(request, data=request.POST or None)
+
+    if request.method == "POST":
+        if form.is_valid():
+            usuario = form.get_user()
+            login(request, usuario)
+            return redirect("inicio")
+
+        return inicio(request, {
+            "login_form": form,
+            "abrir_modal": "login"
+        })
+
+    return render(request, "tienda/iniciar_sesion.html", {"form": form})
+
+
+@require_POST
+def cerrar_sesion(request):
+    logout(request)
+    return redirect("inicio")
 
 
 def enviar_correo_brevo(asunto, mensaje, destinatario):
@@ -50,11 +104,41 @@ def enviar_correo_brevo(asunto, mensaje, destinatario):
     with urllib.request.urlopen(solicitud, timeout=20) as respuesta:
         return respuesta.status in (200, 201, 202)
 
+def inicio(request, datos_extra=None):
 
-def inicio(request):
-    resenas = Resena.objects.select_related("producto").all()
+    login_form = AuthenticationForm(request)
+    registro_form = RegistroForm()
+    abrir_modal = None
+
+    if request.method == "POST":
+
+        accion = request.POST.get("accion")
+
+        if accion == "registro":
+            registro_form = RegistroForm(request.POST)
+
+            if registro_form.is_valid():
+                usuario = registro_form.save()
+                login(request, usuario)
+                return redirect("inicio")
+
+            abrir_modal = "registro"
+
+        elif accion == "login":
+            login_form = AuthenticationForm(
+                request,
+                data=request.POST
+            )
+
+            if login_form.is_valid():
+                usuario = login_form.get_user()
+                login(request, usuario)
+                return redirect("inicio")
+
+            abrir_modal = "login"
+
+    resenas = Resena.objects.select_related("producto", "usuario").all()
     productos_resena = Producto.objects.all()
-
     productos = Producto.objects.select_related('categoria').all()
 
     productos_json = [
@@ -68,11 +152,19 @@ def inicio(request):
         for p in productos
     ]
 
-    return render(request, "tienda/index.html", {
+    contexto = {
         "resenas": resenas,
         "productos_resena": productos_resena,
         "productos_db": productos_json,
-    })
+        "login_form": login_form,
+        "registro_form": registro_form,
+        "abrir_modal": abrir_modal,
+    }
+
+    if datos_extra:
+        contexto.update(datos_extra)
+
+    return render(request, "tienda/index.html", contexto)
 
 def productos(request):
     lista_productos = Producto.objects.select_related('categoria').all()
@@ -421,47 +513,72 @@ class ResenaForm(forms.ModelForm):
 class NuevaResenaForm(forms.ModelForm):
     class Meta:
         model = Resena
-        fields = ["producto", "nombre", "comentario"]
+        fields = ["producto", "comentario"]
 
 
-
-@staff_member_required
+@login_required(login_url="iniciar_sesion")
 @require_POST
 def editar_resena(request, resena_id):
     resena = get_object_or_404(Resena, pk=resena_id)
+
+    # Los clientes solo pueden editar sus propias reseñas.
+    if not request.user.is_staff:
+        if resena.usuario_id != request.user.id:
+            return HttpResponseForbidden("No puedes editar esta reseña.")
+
+        # El plazo para editar es de 24 horas.
+        if timezone.now() > resena.fecha + timedelta(hours=24):
+            return HttpResponseForbidden(
+                "Ya terminó el plazo de 24 horas para editar esta reseña."
+            )
+
     form = ResenaForm(request.POST, instance=resena)
 
     if form.is_valid():
         form.save()
         return redirect("/#testimonios")
 
-    from django.http import HttpResponseBadRequest
     return HttpResponseBadRequest(
-        "Revisa los datos: nombre y comentario son obligatorios. "
-        "El nombre admite hasta 100 caracteres y el comentario hasta 1000."
+        "Revisa los datos: nombre y comentario son obligatorios."
     )
 
 
-@staff_member_required
+@login_required(login_url="iniciar_sesion")
 @require_POST
 def eliminar_resena(request, resena_id):
     resena = get_object_or_404(Resena, pk=resena_id)
+
+    # Los clientes solo pueden eliminar sus propias reseñas.
+    if not request.user.is_staff:
+        if resena.usuario_id != request.user.id:
+            return HttpResponseForbidden("No puedes eliminar esta reseña.")
+
+        # El plazo para eliminar es de 24 horas.
+        if timezone.now() > resena.fecha + timedelta(hours=24):
+            return HttpResponseForbidden(
+                "Ya terminó el plazo de 24 horas para eliminar esta reseña."
+            )
+
     resena.delete()
     return redirect("/#testimonios")
 
-@staff_member_required
+
+@login_required(login_url="iniciar_sesion")
 @require_POST
+
 def crear_resena(request):
     form = NuevaResenaForm(request.POST)
 
     if form.is_valid():
-        form.save()
+        resena = form.save(commit=False)
+        resena.usuario = request.user
+        resena.nombre = request.user.username
+        resena.save()
+
         return redirect("/#testimonios")
 
-    from django.http import HttpResponseBadRequest
     return HttpResponseBadRequest(
-        "Revisa los datos: selecciona un producto y completa "
-        "el nombre y el comentario."
+        "Revisa los datos: selecciona un producto y completa el comentario."
     )
 
 @require_POST

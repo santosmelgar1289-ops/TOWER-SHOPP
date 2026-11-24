@@ -347,19 +347,46 @@ overlay.addEventListener('click', function () {
   cerrarCarrito();
   cerrarMenu();
 });
+// ===================================
+// FINALIZAR COMPRA Y AVISO DE CARRITO
+// ===================================
 
-// Finalizar compra: dirigir al formulario
-document.getElementById('checkoutBtn').addEventListener('click', function () {
+const checkoutBtn = document.getElementById('checkoutBtn');
+const emptyCartModal = document.getElementById('emptyCartModal');
+const closeEmptyCart = document.getElementById('closeEmptyCart');
+const goToProducts = document.getElementById('goToProducts');
 
-    if (Object.keys(carrito).length === 0) {
-        alert('Tu carrito está vacío. Agrega productos antes de continuar.');
-        return;
-    }
+// Finalizar compra
+if (checkoutBtn) {
 
-    window.location.href = '/checkout/';
+    checkoutBtn.addEventListener('click', function () {
 
-});
+        if (Object.keys(carrito).length === 0) {
+            emptyCartModal.showModal();
+            return;
+        }
 
+        window.location.href = '/checkout/';
+
+    });
+
+}
+
+// Cerrar aviso
+if (closeEmptyCart && emptyCartModal) {
+
+    closeEmptyCart.addEventListener('click', function () {
+        emptyCartModal.close();
+    });
+
+}
+// Ir a productos
+if (goToProducts && emptyCartModal) {
+    goToProducts.addEventListener('click', function () {
+        emptyCartModal.close();
+        window.location.href = goToProducts.dataset.url;
+    });
+}
 // --- 5. Menú de navegación en celular ---
 var navLinks = document.getElementById('navLinks');
 var menuToggle = document.getElementById('menuToggle');
@@ -437,86 +464,94 @@ if (subForm) {
 // ===================================
 // SOLICITUD DE SERVICIOS POR WHATSAPP
 // ===================================
+// ===================================
+// SOLICITUD DE SERVICIOS POR WHATSAPP
+// ===================================
 
 const servModal = document.getElementById('servModal');
 const cerrarServModal = document.getElementById('cerrarServModal');
 const formServicio = document.getElementById('formServicio');
 const tipoServicio = document.getElementById('tipoServicio');
 
-// Abrir ventana al seleccionar un servicio
-document.querySelectorAll('.solicitar-servicio').forEach(boton => {
+// Ejecutar solamente si existe el formulario de servicios
+if (servModal && cerrarServModal && formServicio && tipoServicio) {
 
-    boton.addEventListener('click', function () {
+    // Abrir ventana al seleccionar un servicio
+    document.querySelectorAll('.solicitar-servicio').forEach(boton => {
 
-        const servicio = this.dataset.servicio;
+        boton.addEventListener('click', function () {
 
-        tipoServicio.value = servicio;
+            const servicio = this.dataset.servicio;
 
-        servModal.classList.add('active');
+            tipoServicio.value = servicio;
+
+            servModal.classList.add('active');
+
+        });
 
     });
 
-});
+    // Cerrar ventana
+    function cerrarVentanaServicio() {
+        servModal.classList.remove('active');
+    }
 
-// Cerrar ventana
-function cerrarVentanaServicio() {
-    servModal.classList.remove('active');
+    cerrarServModal.addEventListener('click', cerrarVentanaServicio);
+
+    // Cerrar al pulsar fuera del formulario
+    servModal.addEventListener('click', function (e) {
+
+        if (e.target === servModal) {
+            cerrarVentanaServicio();
+        }
+
+    });
+
+    // Cerrar con la tecla Escape
+    document.addEventListener('keydown', function (e) {
+
+        if (e.key === 'Escape' && servModal.classList.contains('active')) {
+            cerrarVentanaServicio();
+        }
+
+    });
+
+    // Enviar solicitud por WhatsApp
+    formServicio.addEventListener('submit', function (e) {
+
+        e.preventDefault();
+
+        const nombre = document.getElementById('nombreServicio').value.trim();
+        const telefono = document.getElementById('whatsappServicio').value.trim();
+        const servicio = tipoServicio.value;
+        const detalles = document.getElementById('detalleServicio').value.trim();
+
+        if (!/^\d{10}$/.test(telefono)) {
+            alert('Escribe un número de WhatsApp válido de 10 dígitos.');
+            return;
+        }
+
+        const numeroTienda = '528311102472';
+
+        const mensaje =
+            `¡Hola TOWER SHOPP! Quiero solicitar un servicio.\n\n` +
+            `Nombre: ${nombre}\n` +
+            `Mi WhatsApp: ${telefono}\n` +
+            `Servicio: ${servicio}\n` +
+            `Detalles: ${detalles || 'Sin detalles adicionales'}\n\n` +
+            `Quedo pendiente de su respuesta.`;
+
+        const enlace = `https://wa.me/${numeroTienda}?text=${encodeURIComponent(mensaje)}`;
+
+        window.open(enlace, '_blank');
+
+        cerrarVentanaServicio();
+
+        formServicio.reset();
+
+    });
+
 }
-
-cerrarServModal.addEventListener('click', cerrarVentanaServicio);
-
-// Cerrar al pulsar fuera del formulario
-servModal.addEventListener('click', function (e) {
-
-    if (e.target === servModal) {
-        cerrarVentanaServicio();
-    }
-
-});
-
-// Cerrar con la tecla Escape
-document.addEventListener('keydown', function (e) {
-
-    if (e.key === 'Escape' && servModal.classList.contains('active')) {
-        cerrarVentanaServicio();
-    }
-
-});
-
-// Enviar solicitud por WhatsApp
-formServicio.addEventListener('submit', function (e) {
-
-    e.preventDefault();
-
-    const nombre = document.getElementById('nombreServicio').value.trim();
-    const telefono = document.getElementById('whatsappServicio').value.trim();
-    const servicio = tipoServicio.value;
-    const detalles = document.getElementById('detalleServicio').value.trim();
-
-    if (!/^\d{10}$/.test(telefono)) {
-        alert('Escribe un número de WhatsApp válido de 10 dígitos.');
-        return;
-    }
-
-    const numeroTienda = '528311102472';
-
-    const mensaje =
-        `¡Hola TOWER SHOPP! Quiero solicitar un servicio.\n\n` +
-        `Nombre: ${nombre}\n` +
-        `Mi WhatsApp: ${telefono}\n` +
-        `Servicio: ${servicio}\n` +
-        `Detalles: ${detalles || 'Sin detalles adicionales'}\n\n` +
-        `Quedo pendiente de su respuesta.`;
-
-    const enlace = `https://wa.me/${numeroTienda}?text=${encodeURIComponent(mensaje)}`;
-
-    window.open(enlace, '_blank');
-
-    cerrarVentanaServicio();
-
-    formServicio.reset();
-
-});
 
 
 renderCarrito();

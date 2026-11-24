@@ -142,9 +142,13 @@ button.cart-btn:hover { background: rgba(169, 129, 63, 0.18); }
   color: var(--sand);
   cursor: pointer;
 }
-
 /* Menú de navegación en pantallas chicas (celular) */
 @media (max-width: 780px) {
+
+  header.site {
+    z-index: 70;
+  }
+
   nav.links {
     position: fixed;
     top: 0;
@@ -159,9 +163,17 @@ button.cart-btn:hover { background: rgba(169, 129, 63, 0.18); }
     transform: translateX(100%);
     transition: transform 0.28s ease;
     border-left: 3px solid var(--brass);
+    z-index: 71;
+    overflow-y: auto;
   }
-  nav.links.open { transform: translateX(0); }
-  .menu-toggle { display: block; }
+
+  nav.links.open {
+    transform: translateX(0);
+  }
+
+  .menu-toggle {
+    display: block;
+  }
 }
 
 /* ---------- Hero (portada) ---------- */
@@ -982,4 +994,288 @@ footer.site {
     .pasos-grid {
         grid-template-columns: 1fr;
     }
+}
+
+/* =================================
+   AUTENTICACIÓN - TOWER SHOPP
+================================= */
+
+.auth-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 15px;
+    background: var(--sand);
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 430px;
+    padding: 40px 35px;
+    background: var(--paper);
+    border: 1px solid var(--brass);
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(36, 26, 18, 0.15);
+    text-align: center;
+}
+
+.auth-card h1 {
+    color: var(--leather-dark);
+    font-size: 30px;
+    margin: 0 0 10px;
+}
+
+.auth-card > p {
+    color: var(--text-soft);
+    margin-bottom: 28px;
+}
+
+.auth-field {
+    text-align: left;
+    margin-bottom: 18px;
+}
+
+.auth-field label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--leather-dark);
+    font-weight: 600;
+}
+
+.auth-field input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--sand-2);
+    border-radius: 6px;
+    background: white;
+    font-size: 15px;
+}
+
+.auth-field input:focus {
+    outline: none;
+    border-color: var(--brass);
+    box-shadow: 0 0 0 2px rgba(169, 129, 63, 0.15);
+}
+
+.auth-submit {
+    width: 100%;
+    padding: 13px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 6px;
+    background: var(--leather);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.auth-submit:hover {
+    background: var(--leather-dark);
+}
+
+.auth-error {
+    display: block;
+    margin-top: 6px;
+    color: #B3261E;
+    font-size: 13px;
+}
+
+.auth-footer {
+    margin-top: 25px;
+    font-size: 14px;
+}
+
+.auth-footer a,
+.auth-back {
+    color: var(--denim);
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.auth-footer a:hover,
+.auth-back:hover {
+    text-decoration: underline;
+}
+
+.auth-back {
+    display: inline-block;
+    margin-top: 15px;
+}
+
+@media (max-width: 480px) {
+    .auth-card {
+        padding: 30px 22px;
+    }
+}
+/* MENSAJES DE ERROR DE AUTENTICACIÓN */
+.auth-error {
+    color: #8b3f32;
+    background: #f5e9df;
+    border-left: 3px solid var(--brass);
+    border-radius: 3px;
+    padding: 9px 11px;
+    margin: 6px 0;
+    font-size: 12px;
+    line-height: 1.5;
+    font-weight: 500;
+}
+
+/* BOTONES DE INICIO DE SESIÓN Y REGISTRO */
+
+
+.auth-nav-btn {
+    background: transparent;
+    color: var(--paper);
+    border: 1px solid var(--brass);
+    padding: 8px 12px;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.auth-nav-btn:hover {
+    background: var(--brass);
+    color: var(--ink);
+}
+
+.auth-user {
+    color: var(--paper);
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.nav-right form {
+    display: inline-block;
+    margin: 0;
+}
+.nav-right {
+    gap: 10px;
+}
+/* BOTÓN CERRAR MODAL */
+.auth-close {
+    background: transparent;
+    color: var(--leather-dark);
+    border: none;
+    font-size: 24px;
+    font-weight: normal;
+    cursor: pointer;
+    padding: 2px 6px;
+    transition: color 0.3s ease;
+}
+
+.auth-close:hover {
+    color: var(--brass);
+}
+
+/* ENLACE ENTRE INICIO DE SESIÓN Y REGISTRO */
+.auth-switch button {
+    background: none;
+    border: none;
+    color: var(--leather);
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: bold;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 0;
+}
+
+.auth-switch button:hover {
+    color: var(--brass);
+}
+
+/* =================================
+   ENCABEZADO ADAPTABLE PARA CELULARES
+   ================================= */
+
+@media (max-width: 480px) {
+
+    .nav {
+        display: flex;
+        flex-wrap: wrap;
+        padding: 10px 12px;
+        gap: 8px;
+    }
+
+    .logo {
+        font-size: 1.15rem;
+        white-space: nowrap;
+    }
+
+    .nav-right {
+        width: 100%;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 7px;
+    }
+
+    .auth-nav-btn {
+        padding: 6px 8px;
+        font-size: 11px;
+    }
+
+    .auth-user {
+        font-size: 11px;
+    }
+
+    button.cart-btn {
+        padding: 6px 9px;
+        font-size: 0.85rem;
+        gap: 5px;
+    }
+
+    .menu-toggle {
+        padding: 4px;
+    }
+
+    nav.links {
+        width: min(78vw, 320px);
+    }
+}
+
+/* AVISO DE CARRITO VACÍO */
+.empty-cart-modal {
+    text-align: center;
+    max-width: 420px;
+    padding: 30px;
+}
+
+.empty-cart-icon {
+    font-size: 42px;
+    margin-bottom: 12px;
+}
+
+.empty-cart-modal h2 {
+    margin-bottom: 12px;
+}
+
+.empty-cart-modal p {
+    line-height: 1.6;
+    margin-bottom: 22px;
+}
+
+.empty-cart-modal .modal-acciones {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.empty-cart-modal #goToProducts {
+    border: 1px solid var(--leather);
+    color: var(--leather-dark);
+    background: transparent;
+}
+
+.empty-cart-modal #goToProducts:hover {
+    background: var(--leather);
+    color: white;
 }

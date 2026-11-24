@@ -50,4 +50,22 @@ urlpatterns = [
         views.eliminar_resena,
         name="eliminar_resena",
     ),
+
+    path(
+        "registro/",
+        views.registro,
+        name="registro",
+    ),
+    path(
+        "iniciar-sesion/",
+        views.iniciar_sesion,
+        name="iniciar_sesion",
+    ),
+    path(
+        "cerrar-sesion/",
+        views.cerrar_sesion,
+        name="cerrar_sesion",
+    ),
+
+
 ]

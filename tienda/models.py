@@ -1,5 +1,6 @@
 
 from django.db import models
+from django.conf import settings
 
 
 class Categoria(models.Model):
@@ -126,6 +127,15 @@ class Resena(models.Model):
         on_delete=models.CASCADE,
         related_name="resenas"
     )
+
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="resenas"
+    )
+
     nombre = models.CharField(max_length=100)
     comentario = models.TextField(max_length=1000)
     fecha = models.DateTimeField(auto_now_add=True)

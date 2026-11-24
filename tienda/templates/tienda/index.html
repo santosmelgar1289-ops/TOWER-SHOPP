@@ -25,17 +25,178 @@
       <a href="#contacto">Contacto</a>
     </nav>
     <div class="nav-right">
-      <button class="cart-btn" id="cartBtn" aria-haspopup="true" aria-controls="cartDrawer">
-        Carrito <span class="cart-count" id="cartCount">0</span>
+
+  {% if request.user.is_authenticated %}
+
+    <span class="auth-user">
+      ¡Hola, {{ request.user.username }}!
+    </span>
+
+    <form method="POST" action="{% url 'cerrar_sesion' %}">
+      {% csrf_token %}
+      <button type="submit" class="auth-nav-btn">
+        Cerrar sesión
       </button>
-      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-      </button>
-    </div>
-  </div>
+    </form>
+
+  {% else %}
+
+    <button
+      type="button"
+      class="auth-nav-btn"
+      onclick="document.getElementById('modal-login').showModal()">
+      Iniciar sesión
+    </button>
+
+    <button
+      type="button"
+      class="auth-nav-btn"
+      onclick="document.getElementById('modal-registro').showModal()">
+      Registrarse
+    </button>
+
+  {% endif %}
+
+  <button class="cart-btn" id="cartBtn" aria-haspopup="true" aria-controls="cartDrawer">
+    Carrito <span class="cart-count" id="cartCount">0</span>
+  </button>
+
+  <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <line x1="3" y1="6" x2="21" y2="6"/>
+      <line x1="3" y1="12" x2="21" y2="12"/>
+      <line x1="3" y1="18" x2="21" y2="18"/>
+    </svg>
+  </button>
+
+ </div>
+</div>
 </header>
 
 <main id="top">
+
+<!-- VENTANA DE INICIO DE SESIÓN -->
+<dialog id="modal-login" class="modal-resena auth-modal">
+
+    <button type="button" class="auth-close"
+        onclick="this.closest('dialog').close()">×</button>
+
+    <h2>¡Bienvenido a TOWER SHOPP!</h2>
+    <p>Inicia sesión para publicar tus reseñas.</p>
+
+    <form method="POST" action="{% url 'inicio' %}">
+        <input type="hidden" name="accion" value="login">
+        {% csrf_token %}
+
+        <label for="login-username">Nombre de usuario</label>
+        <input
+            type="text"
+            id="login-username"
+            name="username"
+            placeholder="Tu nombre de usuario"
+            required>
+
+        <label for="login-password">Contraseña</label>
+        <input
+            type="password"
+            id="login-password"
+            name="password"
+            placeholder="Tu contraseña"
+            required>
+            {% if login_form %}
+                {% for field in login_form %}
+                    {% for error in field.errors %}
+                        <p class="auth-error">{{ error }}</p>
+                    {% endfor %}
+                {% endfor %}
+
+                {% for error in login_form.non_field_errors %}
+                   <p class="auth-error">{{ error }}</p>
+               {% endfor %}
+            {% endif %}
+
+        <div class="modal-acciones">
+            <button type="submit" class="btn btn-primary">
+                Iniciar sesión
+            </button>
+        </div>
+    </form>
+
+    <p class="auth-switch">
+        ¿No tienes cuenta?
+        <button type="button"
+            onclick="document.getElementById('modal-login').close(); document.getElementById('modal-registro').showModal();">
+            Regístrate aquí
+        </button>
+    </p>
+</dialog>
+
+
+<!-- VENTANA DE REGISTRO -->
+<dialog id="modal-registro" class="modal-resena auth-modal">
+
+    <button type="button" class="auth-close"
+        onclick="this.closest('dialog').close()">×</button>
+
+    <h2>Crear cuenta</h2>
+    <p>Únete a nuestra comunidad vaquera.</p>
+
+    <form method="POST" action="{% url 'inicio' %}">
+        <input type="hidden" name="accion" value="registro">
+        {% csrf_token %}
+
+        <label for="registro-username">Nombre de usuario</label>
+        <input
+            type="text"
+            id="registro-username"
+            name="username"
+            placeholder="Crea tu nombre de usuario"
+            required>
+
+        <label for="registro-password1">Contraseña</label>
+        <input
+            type="password"
+            id="registro-password1"
+            name="password1"
+            placeholder="Crea una contraseña"
+            required>
+
+        <label for="registro-password2">Confirmar contraseña</label>
+        <input
+            type="password"
+            id="registro-password2"
+            name="password2"
+            placeholder="Repite tu contraseña"
+            required>
+
+            {% if registro_form %}
+                {% for field in registro_form %}
+                    {% for error in field.errors %}
+                       <p class="auth-error">{{ error }}</p>
+                    {% endfor %}
+                {% endfor %}
+
+                 {% for error in registro_form.non_field_errors %}
+                     <p class="auth-error">{{ error }}</p>
+                 {% endfor %}
+            {% endif %}
+
+        <div class="modal-acciones">
+            <button type="submit" class="btn btn-primary">
+                Crear cuenta
+            </button>
+        </div>
+    </form>
+
+    <p class="auth-switch">
+        ¿Ya tienes cuenta?
+        <button type="button"
+            onclick="document.getElementById('modal-registro').close(); document.getElementById('modal-login').showModal();">
+            Inicia sesión
+        </button>
+    </p>
+</dialog>
+
 
   <section class="hero">
     <div class="hero-inner">
@@ -109,7 +270,7 @@
       </div>
     </div>
 
-{% if request.user.is_staff %}
+{% if request.user.is_authenticated %}
   <p style="margin-bottom: 20px;">
     <button
       type="button"
@@ -135,13 +296,7 @@
         {% endfor %}
       </select>
 
-      <label for="nuevo-nombre">Nombre</label>
-      <input
-        id="nuevo-nombre"
-        type="text"
-        name="nombre"
-        maxlength="100"
-        required>
+
 
       <label for="nuevo-comentario">Comentario</label>
       <textarea
@@ -181,7 +336,7 @@
             </div>
           </div>
 
-          {% if request.user.is_staff %}
+          {% if request.user.is_authenticated and request.user.is_staff or request.user.is_authenticated and resena.usuario_id == request.user.id %}
             <div style="display:flex; gap:10px; margin-top:20px;">
               <button
                 type="button"
@@ -333,6 +488,37 @@
   </div>
 </aside>
 
+<!-- AVISO DE CARRITO VACÍO -->
+<dialog id="emptyCartModal" class="modal-resena empty-cart-modal">
+
+    <div class="empty-cart-icon">🛒</div>
+
+    <h2>¡Tu carrito está vacío!</h2>
+
+    <p>
+        Parece que todavía no has agregado productos.
+        Explora nuestra tienda y encuentra algo para ti.
+    </p>
+
+    <div class="modal-acciones">
+        <button
+            type="button"
+            class="btn btn-primary"
+            id="closeEmptyCart">
+            Entendido
+        </button>
+
+        <button
+            type="button"
+            class="btn btn-ghost"
+            id="goToProducts"
+            data-url="{% url 'productos' %}">
+            Ver productos
+        </button>
+    </div>
+
+</dialog>
+
 <script src="{% static 'tienda/script.js' %}"></script>
 
 <a
@@ -344,6 +530,18 @@
 
     WhatsApp
 </a>
+
+{% if abrir_modal %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const modal = document.getElementById("modal-{{ abrir_modal }}");
+
+    if (modal) {
+        modal.showModal();
+    }
+});
+</script>
+{% endif %}
 
 </body>
 </html>
